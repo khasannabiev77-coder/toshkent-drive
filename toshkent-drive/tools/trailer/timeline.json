@@ -1,0 +1,61 @@
+[
+ {
+  "shot": "aerial",
+  "len": 5,
+  "t0": 0
+ },
+ {
+  "shot": "title",
+  "len": 3.5,
+  "t0": 5,
+  "impact": 1,
+  "impactAt": 0.25
+ },
+ {
+  "shot": "street",
+  "len": 4,
+  "t0": 8.5
+ },
+ {
+  "shot": "car",
+  "len": 6,
+  "t0": 12.5
+ },
+ {
+  "shot": "drive",
+  "len": 6,
+  "t0": 18.5
+ },
+ {
+  "shot": "off",
+  "len": 5,
+  "t0": 24.5
+ },
+ {
+  "shot": "drift",
+  "len": 3.6,
+  "t0": 29.5
+ },
+ {
+  "shot": "hero",
+  "len": 5.5,
+  "t0": 33.1
+ },
+ {
+  "shot": "night",
+  "len": 5,
+  "t0": 38.6
+ },
+ {
+  "shot": "rain",
+  "len": 5,
+  "t0": 43.6
+ },
+ {
+  "shot": "final",
+  "len": 8,
+  "t0": 48.6,
+  "impact": 1,
+  "impactAt": 3
+ }
+]
