@@ -1,0 +1,180 @@
+{
+ "story": {
+  "style": "cinematic",
+  "title": "Hikoya",
+  "shots": [
+   {
+    "shot": "m_msg",
+    "len": 4,
+    "t0": 0,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "m_talk",
+    "len": 5.5,
+    "t0": 4,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "m_goto",
+    "len": 5,
+    "t0": 9.5,
+    "car": "chevrolet-damas"
+   },
+   {
+    "shot": "m_race",
+    "len": 5.5,
+    "t0": 14.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "m_chase",
+    "len": 5,
+    "t0": 20,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "m_end",
+    "len": 4.5,
+    "t0": 25,
+    "car": "bmw-m4-competition"
+   }
+  ],
+  "total": 29.5
+ },
+ "police": {
+  "style": "phonk",
+  "title": "Politsiya",
+  "shots": [
+   {
+    "shot": "p_jack",
+    "len": 5,
+    "t0": 0,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "p_chase",
+    "len": 6,
+    "t0": 5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "p_stars",
+    "len": 4,
+    "t0": 11,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "p_heli",
+    "len": 5.5,
+    "t0": 15,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "p_escape",
+    "len": 4.5,
+    "t0": 20.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "p_end",
+    "len": 4.5,
+    "t0": 25,
+    "car": "bmw-m4-competition"
+   }
+  ],
+  "total": 29.5
+ },
+ "life": {
+  "style": "house",
+  "title": "Telefon_va_hayot",
+  "shots": [
+   {
+    "shot": "t_home",
+    "len": 3.5,
+    "t0": 0,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "t_map",
+    "len": 4,
+    "t0": 3.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "t_hero",
+    "len": 5,
+    "t0": 7.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "t_shop",
+    "len": 4,
+    "t0": 12.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "t_taxi",
+    "len": 5,
+    "t0": 16.5,
+    "car": "chevrolet-cobalt"
+   },
+   {
+    "shot": "t_salon",
+    "len": 5,
+    "t0": 21.5,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "t_end",
+    "len": 4.5,
+    "t0": 26.5,
+    "car": "bmw-m4-competition"
+   }
+  ],
+  "total": 31
+ },
+ "cars": {
+  "style": "synthwave",
+  "title": "Mashinalar",
+  "shots": [
+   {
+    "shot": "d_salon",
+    "len": 30,
+    "t0": 0,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "d_pass",
+    "len": 4,
+    "t0": 30,
+    "car": "lamborghini-urus"
+   },
+   {
+    "shot": "d_drift",
+    "len": 5,
+    "t0": 34,
+    "car": "bmw-m4-competition"
+   },
+   {
+    "shot": "d_off",
+    "len": 4.5,
+    "t0": 39,
+    "car": "toyota-land-cruiser-300"
+   },
+   {
+    "shot": "d_rain",
+    "len": 4.5,
+    "t0": 43.5,
+    "car": "mercedes-amg-gt"
+   },
+   {
+    "shot": "d_end",
+    "len": 4.5,
+    "t0": 48,
+    "car": "bmw-m4-competition"
+   }
+  ],
+  "total": 52.5
+ }
+}
