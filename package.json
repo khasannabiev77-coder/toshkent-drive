@@ -1,7 +1,7 @@
 {
   "name": "toshkent-drive",
   "private": true,
-  "description": "Toshkent Drive — the game is the static folder toshkent-drive/; netlify/ holds the small API (usage counts, leaderboards).",
+  "description": "Toshkent Drive — the game is the static folder toshkent-drive/; api/ (Vercel) and netlify/ (Netlify) hold the small API (usage counts, leaderboards).",
   "dependencies": {
     "@netlify/blobs": "^11.1.9"
   }

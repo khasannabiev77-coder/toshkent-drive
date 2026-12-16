@@ -1,0 +1,5 @@
+# Vercel: only the game folder and the API are needed; build tools and the Netlify functions stay in git
+toshkent-drive/tools
+netlify/functions
+netlify/core.test.mjs
+vercel/redis.test.mjs
