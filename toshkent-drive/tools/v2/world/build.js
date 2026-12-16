@@ -178,7 +178,7 @@ rep("closeShop(){$('#shopUI').hidden=true;curShop=null;startDrive();}", "closeSh
 rep("const own=it.e[0]==='up'&&S.up[it.e[1]],can=S.money>=it.p;", "const own=it.e[0]==='up'&&S.up[it.e[1]],can=canPay(it.p);");
 rep("function buy(k){const c=CAT[curShop.name]||CAT['OZIQ-OVQAT'],it=c.items[k];if(!it||S.money<it.p)return;", "function buy(k){const c=CAT[curShop.name]||CAT['OZIQ-OVQAT'],it=c.items[k];if(!it||!canPay(it.p))return;");
 rep('  S.money-=it.p;if(ty===', '  pay(it.p);if(ty===');
-rep("+Math.abs(tp)+'°';}", "+Math.abs(tp)+'°'+(window.__TD_WORLD?' · '+WEATHERS[WX.cur].n:'');}");
+rep("+Math.abs(tp)+'°';}", "+Math.abs(tp)+'°'+(window.__TD_WORLD?' · '+wxName():'');}");
 
 /* ---------------- the open-world systems and the new frame loop replace the v2 tail ---------------- */
 span('V2.init();setPlayerCar();\nP.mesh.position.set(P.x,0,P.z);P.mesh.rotation.y=P.h;', '})();\n</script>', read('world.js'));
@@ -334,7 +334,7 @@ rep("gb.box(lx,.28,lz,fw,h,fd,pc,3.2,2.9,C('#8e8c86'));panelExtras(gb,lx,lz,len,
 /* ---------------- graphics presets: Very low / Low / Medium / High / Ultra, auto-detected, with an FPS guard ---------------- */
 rep(" phone:{name:'Telefon',", " vlow:{name:'Juda past',dpr:1,sh:512,soft:false,area:45,trees:false,ppl:55,pstep:3,traffic:14,fog:[130,620],far:1200,pshadow:false,shadows:false},\n phone:{name:'Past',");
 rep(" pc:{name:'Kompyuter',", " medium:{name:'Oʻrta',dpr:1.5,sh:1024,soft:false,area:75,trees:false,ppl:130,pstep:1,traffic:30,fog:[220,1150],far:3500,pshadow:false},\n pc:{name:'Yuqori',");
-rep("RAIN_N={phone:900,pc:2600,ultra:4500}[k]||2600;", "RAIN_N={vlow:400,phone:900,medium:1700,pc:2600,ultra:4500}[k]||2600;");
+rep("RAIN_N={phone:900,pc:2600,ultra:4500}[k]||2600;", "RAIN_N={vlow:700,phone:1500,medium:2200,pc:3000,ultra:4500}[k]||3000;");
 rep("  sun.shadow.mapSize.set(G.sh,G.sh);", "  sun.castShadow=G.shadows!==false;sun.shadow.mapSize.set(G.sh,G.sh);");
 rep("$('#bGfx').addEventListener('click',()=>{const o=['phone','pc','ultra'];applyGfx(o[(o.indexOf(S.gfx)+1)%3],true);});", "$('#bGfx').addEventListener('click',()=>{const o=Object.keys(GFX);S.gfxAuto=false;applyGfx(o[(o.indexOf(S.gfx)+1)%o.length],true);});");
 rep("document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>applyGfx(b.dataset.gfx,true)));", "document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.gfx==='auto'){S.gfxAuto=true;applyGfx(detectGfx(),true);}else{S.gfxAuto=false;applyGfx(b.dataset.gfx,true);}}));");

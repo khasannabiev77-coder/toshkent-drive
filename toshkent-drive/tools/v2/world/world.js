@@ -62,22 +62,42 @@ const WX={cur:'clear',next:200,p:{cloud:0,rain:0,fog:1}};
 function setWeather(k,instant){if(!WEATHERS[k])return;WX.cur=k;S.weather=k;WX.next=160+Math.random()*260;const w=WEATHERS[k];if(instant){WX.p.cloud=w.cloud;WX.p.rain=w.rain;WX.p.fog=w.fog;ENV.wet=w.rain>.1?.7:0;}V2.dirty=true;}
 // in winter v2 already shows snowfall, so no rain or thunderstorms then
 function rollWeather(){const win=W.season==='winter',r=Math.random()*(win?.77:1);let a=0;for(const k in WEATHERS){if(win&&WEATHERS[k].rain)continue;a+=WEATHERS[k].w;if(r<a)return k;}return 'clear';}
+// in winter the clouds bring snow (v2's snowfall), so the cloudy weather is called snow then
+function wxName(k){k=k||WX.cur;return W.season==='winter'&&k==='cloudy'?'Qor':WEATHERS[k].n;}
 function clockStr(t){const h=Math.floor(t),m=Math.floor((t-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function inHours(t,w){return w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1];}
 function skipTo(h){V2.setTime('auto');W.tod=h%24;V2.dirty=true;V2.chip();toast('Vaqt: '+clockStr(W.tod));persist();}
-// rain streaks follow the camera
-const RAIN_MAX=4500,rainPos=new Float32Array(RAIN_MAX*6),rainSeed=new Float32Array(RAIN_MAX*3);
-for(let i=0;i<RAIN_MAX;i++){rainSeed[i*3]=Math.random()*90-45;rainSeed[i*3+1]=Math.random()*36;rainSeed[i*3+2]=Math.random()*90-45;}
-const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3).setUsage(THREE.DynamicDrawUsage));
-const rainMesh=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:C('#b9c6d3'),transparent:true,opacity:.42,depthWrite:false,fog:false}));
+// rain streaks: moved by the GPU, not by JavaScript (no per-frame loop or buffer upload, so phones can afford more drops).
+// Drops are fixed in the world and wrap around the camera in a 90 m box, so when you drive they rush past instead of travelling with you.
+const RAIN_MAX=4500,rainGeo=new THREE.BufferGeometry();
+{const p=new Float32Array(RAIN_MAX*6),sd=new Float32Array(RAIN_MAX*2);
+  for(let i=0;i<RAIN_MAX;i++){const x=Math.random()*90-45,y=Math.random()*36,z=Math.random()*90-45;p.set([x,y,z,x,y,z],i*6);sd[i*2+1]=1;}
+  rainGeo.setAttribute('position',new THREE.BufferAttribute(p,3));rainGeo.setAttribute('side',new THREE.BufferAttribute(sd,1));}
+const RAINU={camP:{value:new THREE.Vector3()},t:{value:0},len:{value:1},wind:{value:.3},col:{value:C('#b9c6d3')},op:{value:.42}};
+const rainMesh=new THREE.LineSegments(rainGeo,new THREE.ShaderMaterial({uniforms:RAINU,transparent:true,depthWrite:false,
+  vertexShader:`#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute float side;uniform vec3 camP;uniform float t,len,wind;varying float vA;
+void main(){float y=mod(position.y-t*24.,36.);
+  vec3 w=vec3(camP.x+mod(position.x-camP.x+45.,90.)-45.,camP.y-12.+y,camP.z+mod(position.z-camP.z+45.,90.)-45.);
+  w+=vec3(wind,-len,wind*.35)*side;vA=smoothstep(0.,5.,y)*smoothstep(36.,29.,y);
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
+  #include <logdepthbuf_vertex>
+}`,
+  fragmentShader:`#include <logdepthbuf_pars_fragment>
+uniform vec3 col;uniform float op;varying float vA;
+void main(){
+  #include <logdepthbuf_fragment>
+  gl_FragColor=vec4(col,op*vA);}`}));
 rainMesh.frustumCulled=false;rainMesh.visible=false;scene.add(rainMesh);
+const _rc=new THREE.Color('#b9c6d3');
 function updateRain(dt){const n=Math.floor(RAIN_N*ENV.rain);rainMesh.visible=n>0&&mode!=='shop';if(!n)return;rainGeo.setDrawRange(0,n*2);
-  const cx=cam.position.x,cy=cam.position.y-12,cz=cam.position.z,f=dt*24,len=.9+ENV.rain*.5,wx=.25+WX.p.cloud*.2;
-  for(let i=0;i<n;i++){let y=rainSeed[i*3+1]-f;if(y<0)y+=36;rainSeed[i*3+1]=y;const x=cx+rainSeed[i*3],z=cz+rainSeed[i*3+2],yy=cy+y,o=i*6;
-    rainPos[o]=x;rainPos[o+1]=yy;rainPos[o+2]=z;rainPos[o+3]=x+wx;rainPos[o+4]=yy-len;rainPos[o+5]=z;}
-  rainGeo.attributes.position.needsUpdate=true;}
+  RAINU.camP.value.copy(cam.position);RAINU.t.value=(RAINU.t.value+dt)%1.5; // the pattern repeats every 36 m / 24 m/s = 1.5 s
+  RAINU.len.value=.9+ENV.rain*.5;RAINU.wind.value=.25+WX.p.cloud*.2+(WX.cur==='storm'?.25:0);
+  // drops catch the light: dim at night, bright in a lightning flash
+  const lit=.32+.68*(1-W.night)+ENV.flash*.8;RAINU.col.value.copy(_rc).multiplyScalar(Math.min(1.3,lit));RAINU.op.value=.3+ENV.rain*.16;}
 function updateWeather(dt,adv){
-  if(adv){WX.next-=dt;if(WX.next<=0){const k=rollWeather();if(k!==WX.cur){setWeather(k);toast('Ob-havo oʻzgarmoqda: '+WEATHERS[k].n);}else WX.next=120+Math.random()*200;}}
+  if(adv){WX.next-=dt;if(WX.next<=0){const k=rollWeather();if(k!==WX.cur){setWeather(k);toast('Ob-havo oʻzgarmoqda: '+wxName(k));}else WX.next=120+Math.random()*200;}}
   const w=WEATHERS[WX.cur],k=Math.min(1,dt*.07),c0=WX.p.cloud,f0=WX.p.fog;WX.p.cloud=lerp(WX.p.cloud,w.cloud,k);WX.p.rain=lerp(WX.p.rain,w.rain,k);WX.p.fog=lerp(WX.p.fog,w.fog,k);
   ENV.cloud=WX.p.cloud;ENV.rain=WX.p.rain>.04?WX.p.rain:0;ENV.night=W.night;
   ENV.wet=clamp(ENV.wet+(ENV.rain>.1?dt*.06:-dt*.008),0,1);ENV.grip=1-ENV.wet*.32;
@@ -96,6 +116,8 @@ function weatherOverlay(){const cl=ENV.cloud,fg=WX.p.fog,day=1-W.night,fl=ENV.fl
   if(fl>0){SKYU.cTop.value.lerp(_wc.setRGB(.8,.82,.9),fl*.6);SKYU.cHor.value.lerp(_wc.setRGB(.85,.86,.92),fl*.6);}
   stars.material.opacity*=1-cl;
   const fk=fg*(1-ENV.rain*.25);scene.fog.near*=fk*(fg<.3?.2:1);scene.fog.far*=fk;
+  // winter: snowfall follows the clouds — a few flakes under a clear sky, a thick, windy fall when it is overcast
+  if(W.season==='winter'&&pPts.visible){const sn=clamp(cl/.7,0,1);pGeo.setDrawRange(0,Math.floor(PN*(LOWG()?.45:1)*(.28+.72*sn)));PCFG.wind=.5+.9*sn;PCFG.fall=1.9+.7*sn;}
   const win=W.season==='winter';for(const m of ROADM){m.roughness=(win?.75:.9)-ENV.wet*.55;m.color.setScalar((win?1.3:1)*(1-ENV.wet*.38));}}
 
 /* ================= HUMANS (player, officers, event NPCs) ================= */
@@ -245,7 +267,7 @@ function footCam(dt){const H=HERO;
   if(P.shake>0){cam.position.x+=(Math.random()-.5)*P.shake*.3;cam.position.y+=(Math.random()-.5)*P.shake*.2;P.shake=Math.max(0,P.shake-dt*2.5);}
   cam.lookAt(hx,hy-.1,hz);
   if(Math.abs(cam.fov-60)>.05){cam.fov+=(60-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();}
-  sun.position.set(hx+SUN.x*200,SUN.y*200,hz+SUN.z*200);sun.target.position.set(hx,0,hz);
+  sunAt(hx,hz);
   for(const c of CASH){if(Math.abs(c.x-H.x)<1.6&&Math.abs(c.z-H.z)<1.6){earn(c.val);persist();toast('+'+fmt(c.val)+' pul topildi','gold');beep(1040,.07);placeCash(c);}}
   updateAudio(0,0,0,false);
   updateHUD(dt,0,0,'');}
@@ -830,7 +852,7 @@ function openPhone(app){if(mode!=='drive'&&mode!=='foot')return;if(mapOpen)close
 function closePhone(){if(!phoneOpen)return;phoneOpen=false;PAUSED=mapOpen||$('#fade').classList.contains('on');$('#phone').classList.remove('on');canvas.focus();}
 const chip=(on,act,label)=>`<button class="chip${on?' on':''}" data-act="${act}">${label}</button>`;
 const swRow=(arr,cur,key)=>`<div class="ph-sw">${arr.map((c,i)=>`<button class="sw${i===cur?' on':''}" style="background:${c}" data-act="hero:${key}:${i}" aria-label="${key} ${i+1}"></button>`).join('')}</div>`;
-function renderPhone(){$('#phClock').textContent=clockStr(W.tod);$('#phWx').textContent=WEATHERS[WX.cur].n+' · '+(S.unlimited?'∞':fmt(S.money));
+function renderPhone(){$('#phClock').textContent=clockStr(W.tod);$('#phWx').textContent=wxName()+' · '+(S.unlimited?'∞':fmt(S.money));
   const back=t=>`<div class="ph-title"><button class="ph-back" data-act="home" aria-label="Orqaga">‹</button>${t}</div>`;let h='';
   switch(phApp){
   case 'home':{const un=S.msgs.filter(m=>!m.r).length;h=`<div class="ph-home">`+APPS.filter(a=>a[0]!=='debug'||DEBUG).map(a=>`<button class="app" data-act="app:${a[0]}"><i style="background:${a[2]}">${SVGI(a[3])}</i>${a[1]}${a[0]==='msgs'&&un?`<em>${un}</em>`:a[0]==='bonus'&&!INSTA.got()?'<em>!</em>':''}</button>`).join('')+`</div>`;
@@ -857,7 +879,7 @@ function renderPhone(){$('#phClock').textContent=clockStr(W.tod);$('#phWx').text
       <div class="ph-card"><div class="ph-row"><span>Quyosh koʻzoynagi</span>${chip(L.glasses,'hero:glasses:'+(L.glasses?0:1),L.glasses?'Bor':'Yoʻq')}</div></div>`;break;}
   case 'camera':{h=back('Kamera')+`<button class="btn" data-act="photo">Surat olish (K)</button><p class="stat-line">Diqqatga sazovor joyni birinchi marta suratga olsangiz — $500. Olingan: ${Object.keys(S.photos).length}/${Object.keys(LM).length}</p>`;
     h+=PHOTOS.length?`<div class="ph-gal">${PHOTOS.map((u,i)=>`<a href="${u}" download="toshkent-surat-${i+1}.jpg" title="Yuklab olish"><img src="${u}" alt="Surat ${i+1}"></a>`).join('')}</div>`:'<p class="stat-line">Galereya boʻsh.</p>';break;}
-  case 'weather':{const busy=MS.cur||WANT.lvl;h=back('Ob-havo')+`<div class="ph-card"><div class="meta2">Hozir</div><h4 style="font-size:28px">${clockStr(W.tod)}</h4><p>${SEASON_NAME[W.season]} · ${WEATHERS[WX.cur].n} · yoʻl ilashuvi ${Math.round(ENV.grip*100)}%${ENV.wet>.2?' · yoʻllar hoʻl':''}</p></div>
+  case 'weather':{const busy=MS.cur||WANT.lvl;h=back('Ob-havo')+`<div class="ph-card"><div class="meta2">Hozir</div><h4 style="font-size:28px">${clockStr(W.tod)}</h4><p>${SEASON_NAME[W.season]} · ${wxName()} · yoʻl ilashuvi ${Math.round(ENV.grip*100)}%${ENV.wet>.2?' · yoʻllar hoʻl':''}</p></div>
       <div class="ph-card"><div class="meta2">Vaqtni oʻtkazish</div><div class="ph-opt">${[8,13,19,22].map(t=>`<button class="chip" data-act="wait:${t}"${busy?' disabled':''}>${t}:00</button>`).join('')}</div>${busy?'<p>Missiya yoki qidiruv paytida mumkin emas.</p>':''}</div>`;break;}
   case 'rank':{if(LB.rows===null&&!LB.err&&!LB.busy){LB.busy=1;LB.load();setTimeout(()=>{LB.busy=0;},300);}
     const nm={drift:'Drift (60 s, ochko)',earned:'Jami topilgan pul'},val=v=>LB.tab==='earned'?fmt(v):Math.round(v)+' ochko';
@@ -1218,7 +1240,7 @@ function frame(now){
     else if(mode==='stage'){V2.tick(dt);updateStage(dt);renderer.render(ST.scene,ST.cam);updateAmbience();}
     else{V2.tick(dt);updateWeather(dt,false);updateTraffic(dt);updatePeople(dt);menuA+=dt*.05;const cx=V2.cam?V2.cam[3]:40,cz=V2.cam?V2.cam[5]:-20;cam.position.set(cx+Math.cos(menuA)*230,95,cz+Math.sin(menuA)*230);cam.lookAt(cx,25,cz);
       if(V2.cam){cam.position.set(V2.cam[0],V2.cam[1],V2.cam[2]);cam.lookAt(V2.cam[3],V2.cam[4],V2.cam[5]);}
-      sun.position.set(cx+SUN.x*200,SUN.y*200,cz+SUN.z*200);sun.target.position.set(cx,0,cz);sky.position.copy(cam.position);
+      sunAt(cx,cz);sky.position.copy(cam.position);
       if(!TOUCHUI()||++IDLE_F%2===0)renderer.render(scene,cam);} // menu backdrop: 30 frames a second is plenty on a phone
   }catch(err){console.error(err);}
   requestAnimationFrame(frame);

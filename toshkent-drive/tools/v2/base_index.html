@@ -779,6 +779,12 @@ const sun=new THREE.DirectionalLight(C('#fff1dc'),1.55);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 const sc=sun.shadow.camera;sc.left=-95;sc.right=95;sc.top=95;sc.bottom=-95;sc.near=10;sc.far=500;sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
 scene.add(sun);scene.add(sun.target);
+// the sun's shadow box follows the player in whole shadow-map texels, so shadow edges stay still instead of crawling while driving
+const _sr=new THREE.Vector3(),_su=new THREE.Vector3(),_sc=new THREE.Vector3(),_UP=new THREE.Vector3(0,1,0);
+function sunAt(x,z){const c=sun.shadow.camera,t=(c.right-c.left)/Math.max(1,sun.shadow.mapSize.x);
+  _sr.crossVectors(_UP,SUN).normalize();_su.crossVectors(SUN,_sr).normalize();_sc.set(x,0,z);
+  const a=_sc.dot(_sr),b=_sc.dot(_su);_sc.addScaledVector(_sr,Math.round(a/t)*t-a).addScaledVector(_su,Math.round(b/t)*t-b);
+  sun.target.position.copy(_sc);sun.position.copy(_sc).addScaledVector(SUN,200);}
 
 const ROADS=[-720,-540,-360,-180,0,180,360,540,720];
 const RW=i=>(i===0||i===4||i===8)?30:(i===2||i===6)?24:16;
@@ -1416,7 +1422,7 @@ function updateDrive(dt){
   else{const e=u.eye||{x:.35,z:-.1};cam.position.set(P.x+fx*e.z+rx*e.x,sp.H*.82,P.z+fz*e.z+rz*e.x);cam.lookAt(P.x+fx*30+rx*e.x,sp.H*.68,P.z+fz*30+rz*e.x);}
   if(P.shake>0){cam.position.x+=(Math.random()-.5)*P.shake*.5;cam.position.y+=(Math.random()-.5)*P.shake*.3;P.shake=Math.max(0,P.shake-dt*2.5);}
   const fov=(camMode===2?70:60)+Math.min(16,speed*.22);if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix();}
-  sun.position.set(P.x+SUN.x*200,SUN.y*200,P.z+SUN.z*200);sun.target.position.set(P.x,0,P.z);
+  sunAt(P.x,P.z);
   updateHUD(dt,Math.abs(vF)*3.6,rpmS,gear);
 }
 

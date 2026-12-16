@@ -70,7 +70,10 @@ const snowLawn=new THREE.CanvasTexture(snowTex.image);snowLawn.wrapS=snowLawn.wr
 const PN=1600,pPos=new Float32Array(PN*3),pSeed=new Float32Array(PN),pGeo=new THREE.BufferGeometry();
 for(let i=0;i<PN;i++){pPos[i*3]=rnd(-40,40);pPos[i*3+1]=rnd(0,30);pPos[i*3+2]=rnd(-40,40);pSeed[i]=Math.random();}
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
-const pPts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.2,color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));pPts.frustumCulled=false;pPts.visible=false;scene.add(pPts);
+// soft round flakes (a plain point is drawn as a hard square)
+const flakeTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(cv);})();
+const pPts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.2,color:0xffffff,map:flakeTex,transparent:true,opacity:.9,depthWrite:false}));pPts.frustumCulled=false;pPts.visible=false;scene.add(pPts);
 const PCFG={fall:2,wind:.6,sway:.5};let pcx=0,pcz=0,vT=0;
 function updParticles(dt){if(!pPts.visible)return;const dx=cam.position.x-pcx,dz=cam.position.z-pcz;pcx=cam.position.x;pcz=cam.position.z;pPts.position.set(pcx,0,pcz);
   const n=pGeo.drawRange.count,w80=v=>((v+40)%80+80)%80-40;
@@ -90,9 +93,9 @@ function applySeason(){const s=W.season=S.seasonMode==='auto'?autoSeason():S.sea
   ROADM.forEach(m0=>{m0.color.setScalar(win?1.3:1);m0.roughness=win?.75:.9;});
   const cnt=PN*(GFX[S.gfx]&&S.gfx==='phone'?.45:1);
   if(s==='summer')pPts.visible=false;else{pPts.visible=true;const pm=pPts.material;
-    if(win){pm.color.set('#ffffff');pm.size=.17;pGeo.setDrawRange(0,Math.floor(cnt));PCFG.fall=2.3;PCFG.wind=.8;PCFG.sway=.5;}
-    else if(s==='autumn'){pm.color.set('#e08a2a');pm.size=.24;pGeo.setDrawRange(0,Math.floor(cnt*.22));PCFG.fall=1.3;PCFG.wind=1.2;PCFG.sway=1.4;}
-    else{pm.color.set('#ffd3e2');pm.size=.2;pGeo.setDrawRange(0,Math.floor(cnt*.18));PCFG.fall=.8;PCFG.wind=.9;PCFG.sway=1.2;}}
+    if(win){pm.color.set('#ffffff');pm.size=.22;pGeo.setDrawRange(0,Math.floor(cnt));PCFG.fall=2.3;PCFG.wind=.8;PCFG.sway=.5;}
+    else if(s==='autumn'){pm.color.set('#e08a2a');pm.size=.3;pGeo.setDrawRange(0,Math.floor(cnt*.22));PCFG.fall=1.3;PCFG.wind=1.2;PCFG.sway=1.4;}
+    else{pm.color.set('#ffd3e2');pm.size=.26;pGeo.setDrawRange(0,Math.floor(cnt*.18));PCFG.fall=.8;PCFG.wind=.9;PCFG.sway=1.2;}}
   document.querySelectorAll('[data-season]').forEach(b=>b.classList.toggle('on',b.dataset.season===S.seasonMode));
   document.querySelectorAll('[data-tod]').forEach(b=>b.classList.toggle('on',b.dataset.tod===S.todMode));
   applyTime();}
