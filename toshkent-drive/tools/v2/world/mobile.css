@@ -3,6 +3,9 @@
    body.mob — set before first paint by a tiny detector (touch screen without a fine pointer, or the player's choice in Settings).
    body.lp  — touch device in landscape (a portrait phone is shown rotated, body.rot), the usual phone layout.
    body.short / body.tiny — viewport height under 380 / 330 px. Every rule here is scoped, so desktop is unchanged. */
+/* a portrait phone shows the game turned 90° clockwise: the page's left edge is the phone's top (notch), its right edge the phone's bottom
+   (home bar), its top the phone's right side and its bottom the phone's left side */
+body.rot{--sa-t:env(safe-area-inset-right,0px);--sa-r:env(safe-area-inset-bottom,0px);--sa-b:env(safe-area-inset-left,0px);--sa-l:env(safe-area-inset-top,0px)}
 .hbtn .hi{display:none;width:19px;height:19px;flex:none}
 #phX{display:none}
 .ig-banner{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 12px;border-radius:12px;cursor:pointer;text-align:left;max-width:520px;
@@ -19,6 +22,9 @@
 .btn.ig-btn{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;border-color:transparent}
 #installBtn[hidden]{display:none}
 
+/* speed: a blur behind every HUD card makes the phone re-blur the moving 3D picture each frame; solid panels look the same and cost nothing */
+body.mob{--panel:rgba(8,16,21,.86)}
+body.mob .card,body.mob .hbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
 body.mob #touch{display:block}
 body.mob .hbtn kbd,body.mob #hint kbd,body.mob #prompt kbd{display:none}
 body.mob #hint.tap{pointer-events:auto;cursor:pointer;border-color:var(--accent)}
@@ -28,7 +34,9 @@ body.mob .tb.on{transform:scale(.94)}
 body.mob #tAct{background:rgba(240,184,62,.88);color:#1a1405;border-color:rgba(255,220,140,.9);font-size:12px}
 
 /* ---- compact HUD ---- */
-body.lp #tl{width:212px;gap:4px;top:calc(6px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px))}
+body.lp #tl{width:212px;gap:4px;top:calc(6px + var(--sa-t));left:calc(8px + var(--sa-l));
+  /* never reaches down to the steering / joystick buttons on short screens: lower cards are cut instead */
+  max-height:calc(var(--H) - 150px - var(--sa-t) - var(--sa-b));overflow:hidden}
 body.lp .card{border-radius:8px}
 body.lp .money{font-size:16px;padding:3px 9px;gap:6px}
 body.lp .money small{display:none}
@@ -48,63 +56,66 @@ body.lp #obj .ox{font-size:11.5px;line-height:1.3}
 body.lp #obj .oz{font-size:10.5px}
 body.lp #buffs{gap:4px}
 body.lp #buffs span{padding:2px 7px;font-size:10px}
-body.lp #tr{top:calc(6px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));padding:3px}
+body.lp #tr{top:calc(6px + var(--sa-t));right:calc(8px + var(--sa-r));padding:3px}
 body.lp #mini{width:92px;height:92px}
-body.lp #br{top:calc(6px + env(safe-area-inset-top,0px));right:calc(110px + env(safe-area-inset-right,0px));bottom:auto}
+body.lp #br{top:calc(6px + var(--sa-t));right:calc(110px + var(--sa-r));bottom:auto}
 body.lp #speedo{width:84px;height:84px}
-body.lp #stars{top:calc(108px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));padding:2px 6px;gap:2px}
+body.lp #stars{top:calc(108px + var(--sa-t));right:calc(8px + var(--sa-r));padding:2px 6px;gap:2px}
 body.lp #stars svg{width:13px;height:13px}
 body.lp.foot #br{display:none}
 
 /* top bar: icon buttons between the left panel and the map */
-body.lp #actions{top:calc(6px + env(safe-area-inset-top,0px));bottom:auto;left:calc(230px + env(safe-area-inset-left,0px));right:calc(202px + env(safe-area-inset-right,0px));
+body.lp #actions{top:calc(6px + var(--sa-t));bottom:auto;left:calc(230px + var(--sa-l));right:calc(202px + var(--sa-r));
   max-width:none;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:6px;overflow:visible}
-body.lp.foot #actions{right:calc(112px + env(safe-area-inset-right,0px))}
-body.lp .hbtn{width:38px;height:38px;padding:0;justify-content:center;border-radius:11px;flex:none;gap:0}
+body.lp.foot #actions{right:calc(112px + var(--sa-r))}
+/* the five icon buttons shrink (38 → 30 px) when the space between the left panel and the map is narrow (small phones, notches) */
+body.lp #actions{--hb:clamp(30px,calc((var(--W) - 456px - var(--sa-l) - var(--sa-r)) / 5),38px);flex-wrap:wrap;align-content:flex-start}
+body.lp.foot #actions{--hb:clamp(30px,calc((var(--W) - 366px - var(--sa-l) - var(--sa-r)) / 5),38px)}
+body.lp .hbtn{width:var(--hb);height:var(--hb);padding:0;justify-content:center;border-radius:11px;flex:none;gap:0}
 body.lp .hbtn .hi{display:block}
 body.lp .hbtn .hl{display:none}
 body.lp #bTime,body.lp #bSeason,body.lp #bGfx,body.lp #bGarage,body.lp #bShop{display:none}
 
 /* prompts: under the top bar, centred; tap to act */
-body.lp #hint{top:calc(52px + env(safe-area-inset-top,0px));bottom:auto;font-size:12.5px;padding:6px 13px;max-width:calc(var(--W) - 450px);text-align:center;white-space:normal;line-height:1.3}
-body.lp #prompt{top:calc(94px + env(safe-area-inset-top,0px));bottom:auto;font-size:12.5px;padding:7px 13px;max-width:calc(var(--W) - 450px);white-space:normal;line-height:1.3}
-body.lp #subs{bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(var(--W) - 400px))}
+body.lp #hint{top:calc(52px + var(--sa-t));bottom:auto;font-size:12.5px;padding:6px 13px;max-width:calc(var(--W) - 450px);text-align:center;white-space:normal;line-height:1.3}
+body.lp #prompt{top:calc(94px + var(--sa-t));bottom:auto;font-size:12.5px;padding:7px 13px;max-width:calc(var(--W) - 450px);white-space:normal;line-height:1.3}
+body.lp #subs{bottom:calc(8px + var(--sa-b));max-width:min(560px,calc(var(--W) - 400px))}
 body.lp #subs div{font-size:calc(12.5px * var(--subsz,1));padding:5px 10px;line-height:1.4}
-body.lp #toasts{top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(380px,calc(var(--W) - 420px))}
+body.lp #toasts{top:auto;bottom:calc(64px + var(--sa-b));width:min(380px,calc(var(--W) - 420px))}
 body.lp .toast{font-size:12px;padding:6px 11px}
 
 /* ---- touch controls ---- */
 body.lp #touch{height:100%;inset:0}
 body.lp .tb{width:62px;height:62px;font-size:10.5px;background:rgba(8,16,21,.52)}
 /* driving: steering on the left thumb, pedals on the right */
-body.lp #tLeft{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:70px;height:70px;font-size:20px}
-body.lp #tRight{left:calc(96px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:70px;height:70px;font-size:20px}
-body.lp #tGas{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:84px;height:84px;font-size:13px;background:rgba(31,193,196,.26)}
-body.lp #tBrake{right:calc(108px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:68px;height:68px}
-body.lp #tHb{right:calc(110px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));width:56px;height:56px;font-size:10px}
-body.lp #tNitro{right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(108px + env(safe-area-inset-bottom,0px));width:56px;height:56px;font-size:10px;background:rgba(240,184,62,.28)}
-body.lp #tExit{left:calc(22px + env(safe-area-inset-left,0px));right:auto;bottom:calc(100px + env(safe-area-inset-bottom,0px));width:auto;height:40px;padding:0 13px;border-radius:12px;font-size:11px;display:flex;align-items:center;gap:6px}
+body.lp #tLeft{left:calc(14px + var(--sa-l));bottom:calc(14px + var(--sa-b));width:70px;height:70px;font-size:20px}
+body.lp #tRight{left:calc(96px + var(--sa-l));bottom:calc(14px + var(--sa-b));width:70px;height:70px;font-size:20px}
+body.lp #tGas{right:calc(14px + var(--sa-r));bottom:calc(14px + var(--sa-b));width:84px;height:84px;font-size:13px;background:rgba(31,193,196,.26)}
+body.lp #tBrake{right:calc(108px + var(--sa-r));bottom:calc(12px + var(--sa-b));width:68px;height:68px}
+body.lp #tHb{right:calc(110px + var(--sa-r));bottom:calc(90px + var(--sa-b));width:56px;height:56px;font-size:10px}
+body.lp #tNitro{right:calc(28px + var(--sa-r));bottom:calc(108px + var(--sa-b));width:56px;height:56px;font-size:10px;background:rgba(240,184,62,.28)}
+body.lp #tExit{left:calc(22px + var(--sa-l));right:auto;bottom:calc(100px + var(--sa-b));width:auto;height:40px;padding:0 13px;border-radius:12px;font-size:11px;display:flex;align-items:center;gap:6px}
 body.lp #tExit svg{width:17px;height:17px}
 /* on foot: joystick on the left, actions on the right */
-body.lp #joy{left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:122px;height:122px}
+body.lp #joy{left:calc(20px + var(--sa-l));bottom:calc(16px + var(--sa-b));width:122px;height:122px}
 body.lp #joyK{width:50px;height:50px;margin:-25px 0 0 -25px}
-body.lp #tJump{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:72px;height:72px}
-body.lp #tRun{right:calc(98px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:64px;height:64px}
-body.lp #tPunch{right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px));width:58px;height:58px;font-size:10px}
-body.lp #tEnter{right:calc(102px + env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:58px;height:58px;font-size:10px}
-body.lp #tAct{right:calc(176px + env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:66px;height:66px;font-size:11px}
-body.lp:not(.foot) #tAct{right:calc(184px + env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body.lp #tJump{right:calc(14px + var(--sa-r));bottom:calc(14px + var(--sa-b));width:72px;height:72px}
+body.lp #tRun{right:calc(98px + var(--sa-r));bottom:calc(12px + var(--sa-b));width:64px;height:64px}
+body.lp #tPunch{right:calc(24px + var(--sa-r));bottom:calc(98px + var(--sa-b));width:58px;height:58px;font-size:10px}
+body.lp #tEnter{right:calc(102px + var(--sa-r));bottom:calc(88px + var(--sa-b));width:58px;height:58px;font-size:10px}
+body.lp #tAct{right:calc(176px + var(--sa-r));bottom:calc(64px + var(--sa-b));width:66px;height:66px;font-size:11px}
+body.lp:not(.foot) #tAct{right:calc(184px + var(--sa-r));bottom:calc(86px + var(--sa-b))}
 /* short screens (most phones with browser bars) */
 body.lp.short #touch{zoom:.9}
 body.lp.tiny #touch{zoom:.8}
 body.lp.tiny #obj .oz,body.lp.tiny #buffs{display:none}
 body.lp.tiny #mini{width:80px;height:80px}
-body.lp.tiny #br{right:calc(98px + env(safe-area-inset-right,0px))}
+body.lp.tiny #br{right:calc(98px + var(--sa-r))}
 body.lp.tiny #speedo{width:76px;height:76px}
-body.lp.tiny #stars{top:calc(94px + env(safe-area-inset-top,0px))}
+body.lp.tiny #stars{top:calc(94px + var(--sa-t))}
 
 /* ---- phone, map, menu ---- */
-body.lp #phone{top:calc(8px + env(safe-area-inset-top,0px));height:calc(var(--H) - 16px);max-height:none;width:min(340px,calc(var(--W) - 140px));border-radius:26px;padding:8px}
+body.lp #phone{top:calc(8px + var(--sa-t));height:calc(var(--H) - 16px);max-height:none;width:min(340px,calc(var(--W) - 140px));border-radius:26px;padding:8px}
 body.lp .ph-screen{border-radius:19px}
 body.lp .ph-home-btn{margin-top:6px}
 body.lp #menu{padding-block:10px}

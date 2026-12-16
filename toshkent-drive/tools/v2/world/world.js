@@ -1201,6 +1201,7 @@ function simulate(dt){V2.tick(dt);updateWeather(dt,true);updateTraffic(dt);updat
   packTrees(dt);
   if(mode==='drive'){updateDrive(dt);seatHero();}else if(TRANS.on)updateTrans(dt);else updateFoot(dt);
   updateAgents(dt);updateHelis(dt);updateOfficers(dt);updateWanted(dt);updateMission(dt);updateDialog(dt);updateEvents(dt);updateAnor(dt);updateDiscovery(dt);updateGPS(dt);updateRules(dt);update3DCars(dt);updateSkids(dt);updateHints();}
+let IDLE_F=0;
 function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=now; // the first rAF stamp can predate the end of the (long) init script
   try{
@@ -1210,12 +1211,15 @@ function frame(now){
     if(mode==='drive'||mode==='foot'){
       fpsGuard(dt);if(!PAUSED){simulate(dt);autoT-=dt;if(autoT<=0){autoT=20;persist();}}
       else if(mode==='drive')updateAudio(0,0,0,false);
-      updateAmbience();sky.position.copy(cam.position);renderer.render(scene,cam);}
+      // while the phone, map or a title card covers the game the picture is still: redraw it ~10 times a second, not 60,
+      // so the phone stays cool (a hot phone slows itself down and the game lags afterwards)
+      updateAmbience();sky.position.copy(cam.position);if(!PAUSED||++IDLE_F%6===0)renderer.render(scene,cam);}
     else if(mode==='shop'){V2.tick(dt);updateWeather(dt,false);updateAmbience();renderer.render(scene,cam);}
     else if(mode==='stage'){V2.tick(dt);updateStage(dt);renderer.render(ST.scene,ST.cam);updateAmbience();}
     else{V2.tick(dt);updateWeather(dt,false);updateTraffic(dt);updatePeople(dt);menuA+=dt*.05;const cx=V2.cam?V2.cam[3]:40,cz=V2.cam?V2.cam[5]:-20;cam.position.set(cx+Math.cos(menuA)*230,95,cz+Math.sin(menuA)*230);cam.lookAt(cx,25,cz);
       if(V2.cam){cam.position.set(V2.cam[0],V2.cam[1],V2.cam[2]);cam.lookAt(V2.cam[3],V2.cam[4],V2.cam[5]);}
-      sun.position.set(cx+SUN.x*200,SUN.y*200,cz+SUN.z*200);sun.target.position.set(cx,0,cz);sky.position.copy(cam.position);renderer.render(scene,cam);}
+      sun.position.set(cx+SUN.x*200,SUN.y*200,cz+SUN.z*200);sun.target.position.set(cx,0,cz);sky.position.copy(cam.position);
+      if(!TOUCHUI()||++IDLE_F%2===0)renderer.render(scene,cam);} // menu backdrop: 30 frames a second is plenty on a phone
   }catch(err){console.error(err);}
   requestAnimationFrame(frame);
 }

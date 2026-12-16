@@ -342,7 +342,7 @@ rep(" if(!S.gfx&&!TOUCHUI()&&(navigator.hardwareConcurrency||8)<=4)S.gfx='phone'
 rep("applyGfx(S.gfx||(TOUCHUI()?'phone':'pc'));", "if(!S.gfx||!GFX[S.gfx])S.gfxAuto=true;applyGfx(S.gfx&&GFX[S.gfx]?S.gfx:detectGfx());");
 rep('<span class="stat-line">Grafika:</span><button class="chip" data-gfx="phone">Telefon (yengil)</button><button class="chip" data-gfx="pc">Kompyuter</button><button class="chip" data-gfx="ultra">Ultra (kuchli kompyuter)</button>',
   '<span class="stat-line">Grafika:</span><button class="chip" data-gfx="auto">Avto</button><button class="chip" data-gfx="vlow">Juda past</button><button class="chip" data-gfx="phone">Past</button><button class="chip" data-gfx="medium">Oʻrta</button><button class="chip" data-gfx="pc">Yuqori</button><button class="chip" data-gfx="ultra">Ultra</button>');
-rep('#err{position:fixed;', '#fps{position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#9ef0b8;font:600 11px/1.4 var(--f-body);pointer-events:none}\n#err{position:fixed;');
+rep('#err{position:fixed;', '#fps{position:fixed;left:50%;top:calc(4px + var(--sa-t));transform:translateX(-50%);z-index:40;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#9ef0b8;font:600 11px/1.4 var(--f-body);pointer-events:none}\n#err{position:fixed;');
 // every "is this the light preset" check now covers both light presets
 s = s.split("S.gfx!=='phone'").join('!LOWG()').split("S.gfx==='phone'").join('LOWG()');
 
